@@ -1,16 +1,26 @@
 const express = require('express');
+
 const router = express.Router();
 
 const album = require('../controllers/albumController');
-const auth = require('../middlewares/auth');
 
+const auth = require('../middlewares/auth');
 
 router.use(auth);
 
+// CREATE
+router.post('/', album.create);
 
-router.post('/', album.create);      // CREATE
-router.get('/', album.getAll);       // READ
-router.put('/:id', album.update);    // UPDATE
-router.delete('/:id', album.remove); // DELETE
+// SEARCH
+router.get('/search', album.search);
+
+// READ
+router.get('/', album.getAll);
+
+// UPDATE
+router.put('/:id', album.update);
+
+// DELETE
+router.delete('/:id', album.remove);
 
 module.exports = router;
