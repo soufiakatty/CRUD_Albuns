@@ -6,19 +6,15 @@ const album = require('../controllers/albumController');
 
 const auth = require('../middlewares/auth');
 
+const validateAlbum = require('../middlewares/validateAlbum');
+
 router.use(auth);
 
 // CREATE
-router.post('/', album.create);
-
-// SEARCH
-router.get('/search', album.search);
-
-// READ
-router.get('/', album.getAll);
+router.post('/criar', validateAlbum, album.create);
 
 // UPDATE
-router.put('/:id', album.update);
+router.put('/:id', validateAlbum, album.update);
 
 // DELETE
 router.delete('/:id', album.remove);

@@ -1,4 +1,4 @@
-const db = require('../database');
+const db = require('../../database');
 
 exports.create = (req, res) => {
 
@@ -9,25 +9,6 @@ exports.create = (req, res) => {
         estoque
     } = req.body;
 
-    // VALIDAÇÕES
-    if (!nome || preco == null || estoque == null) {
-        return res.status(400).json({
-            message: 'Campos obrigatórios'
-        });
-    }
-
-    if (preco <= 0) {
-        return res.status(400).json({
-            message: 'Preço inválido'
-        });
-    }
-
-    if (estoque < 0) {
-        return res.status(400).json({
-            message: 'Estoque inválido'
-        });
-    }
-
     // VERIFICAR DUPLICIDADE
     db.query(
         'SELECT * FROM album WHERE nome = ?',
@@ -35,11 +16,17 @@ exports.create = (req, res) => {
         (err, results) => {
 
             if (err) {
-                return res.status(500).json(err);
+
+                return res.status(500).json({
+                    success: false,
+                    message: 'Erro interno do servidor'
+                });
             }
 
             if (results.length > 0) {
+
                 return res.status(400).json({
+                    success: false,
                     message: 'Álbum já cadastrado'
                 });
             }
@@ -56,10 +43,15 @@ exports.create = (req, res) => {
                 (err) => {
 
                     if (err) {
-                        return res.status(500).json(err);
+
+                        return res.status(500).json({
+                            success: false,
+                            message: 'Erro interno do servidor'
+                        });
                     }
 
                     res.status(201).json({
+                        success: true,
                         message: 'Álbum criado com sucesso!'
                     });
                 }
@@ -88,10 +80,17 @@ exports.getAll = (req, res) => {
         (err, results) => {
 
             if (err) {
-                return res.status(500).json(err);
+
+                return res.status(500).json({
+                    success: false,
+                    message: 'Erro interno do servidor'
+                });
             }
 
-            res.json(results);
+            res.json({
+                success: true,
+                data: results
+            });
         }
     );
 };
@@ -100,6 +99,15 @@ exports.getAll = (req, res) => {
 exports.search = (req, res) => {
 
     const { nome } = req.query;
+
+    // VALIDAÇÃO
+    if (!nome) {
+
+        return res.status(400).json({
+            success: false,
+            message: 'Nome é obrigatório'
+        });
+    }
 
     const sql = `
         SELECT * FROM album
@@ -112,10 +120,17 @@ exports.search = (req, res) => {
         (err, results) => {
 
             if (err) {
-                return res.status(500).json(err);
+
+                return res.status(500).json({
+                    success: false,
+                    message: 'Erro interno do servidor'
+                });
             }
 
-            res.json(results);
+            res.json({
+                success: true,
+                data: results
+            });
         }
     );
 };
@@ -130,19 +145,6 @@ exports.update = (req, res) => {
         preco,
         estoque
     } = req.body;
-
-    // VALIDAÇÕES
-    if (!nome || preco == null || estoque == null) {
-        return res.status(400).json({
-            message: 'Campos obrigatórios'
-        });
-    }
-
-    if (preco <= 0 || estoque < 0) {
-        return res.status(400).json({
-            message: 'Valores inválidos'
-        });
-    }
 
     const sql = `
         UPDATE album
@@ -160,17 +162,24 @@ exports.update = (req, res) => {
         (err, result) => {
 
             if (err) {
-                return res.status(500).json(err);
+
+                return res.status(500).json({
+                    success: false,
+                    message: 'Erro interno do servidor'
+                });
             }
 
             // ID NÃO EXISTE
             if (result.affectedRows === 0) {
+
                 return res.status(404).json({
+                    success: false,
                     message: 'Álbum não encontrado'
                 });
             }
 
             res.json({
+                success: true,
                 message: 'Álbum atualizado com sucesso!'
             });
         }
@@ -192,17 +201,24 @@ exports.remove = (req, res) => {
         (err, result) => {
 
             if (err) {
-                return res.status(500).json(err);
+
+                return res.status(500).json({
+                    success: false,
+                    message: 'Erro interno do servidor'
+                });
             }
 
             // ID NÃO EXISTE
             if (result.affectedRows === 0) {
+
                 return res.status(404).json({
+                    success: false,
                     message: 'Álbum não encontrado'
                 });
             }
 
             res.json({
+                success: true,
                 message: 'Álbum removido com sucesso!'
             });
         }

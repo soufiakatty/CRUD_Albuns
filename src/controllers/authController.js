@@ -1,4 +1,4 @@
-const db = require('../database');
+const db = require('../../database');
 
 const bcrypt = require('bcryptjs');
 
@@ -10,7 +10,9 @@ exports.register = (req, res) => {
 
     // VALIDAÇÃO
     if (!email || !senha) {
+
         return res.status(400).json({
+            success: false,
             message: 'Email e senha são obrigatórios'
         });
     }
@@ -22,11 +24,17 @@ exports.register = (req, res) => {
         (err, results) => {
 
             if (err) {
-                return res.status(500).json(err);
+
+                return res.status(500).json({
+                    success: false,
+                    message: 'Erro interno do servidor'
+                });
             }
 
             if (results.length > 0) {
+
                 return res.status(400).json({
+                    success: false,
                     message: 'Email já cadastrado'
                 });
             }
@@ -41,10 +49,15 @@ exports.register = (req, res) => {
                 (err) => {
 
                     if (err) {
-                        return res.status(500).json(err);
+
+                        return res.status(500).json({
+                            success: false,
+                            message: 'Erro interno do servidor'
+                        });
                     }
 
                     res.status(201).json({
+                        success: true,
                         message: 'Usuário criado com sucesso!'
                     });
                 }
@@ -57,8 +70,11 @@ exports.login = (req, res) => {
 
     const { email, senha } = req.body;
 
+    // VALIDAÇÃO
     if (!email || !senha) {
+
         return res.status(400).json({
+            success: false,
             message: 'Email e senha são obrigatórios'
         });
     }
@@ -69,12 +85,18 @@ exports.login = (req, res) => {
         (err, results) => {
 
             if (err) {
-                return res.status(500).json(err);
+
+                return res.status(500).json({
+                    success: false,
+                    message: 'Erro interno do servidor'
+                });
             }
 
             // USUÁRIO NÃO EXISTE
             if (results.length === 0) {
+
                 return res.status(404).json({
+                    success: false,
                     message: 'Usuário não encontrado'
                 });
             }
@@ -88,7 +110,9 @@ exports.login = (req, res) => {
             );
 
             if (!senhaOk) {
+
                 return res.status(401).json({
+                    success: false,
                     message: 'Senha inválida'
                 });
             }
@@ -105,7 +129,10 @@ exports.login = (req, res) => {
                 }
             );
 
-            res.json({ token });
+            res.json({
+                success: true,
+                token
+            });
         }
     );
 };
